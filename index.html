@@ -16,7 +16,7 @@ body{margin:0;font-family:Arial;background:#eef2f7;color:#222}
 .card b{font-size:16px}
 .in{color:#198754}.out{color:#dc3545}.sol{color:#0b5ed7}
 .tabs{display:flex;gap:5px;padding:0 10px;flex-wrap:wrap}
-.tabs button{background:#fff;color:#333;flex:1;min-width:90px;border:1px solid #ddd;padding:10px;border-radius:10px;font-weight:bold}
+.tabs button{background:#fff;color:#333;flex:1;min-width:85px;border:1px solid #ddd;padding:10px;border-radius:10px;font-weight:bold}
 .tabs button.act{background:#0b5ed7;color:#fff}
 .box{background:#fff;margin:10px;padding:14px;border-radius:12px;box-shadow:0 1px 4px #ccc}
 h3{margin:5px 0 10px}
@@ -34,7 +34,7 @@ td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 .small{font-size:12px;color:#666}
 .badge{display:inline-block;background:#0b5ed7;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px}
 .check{border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0}
-.check b{font-size:14px}
+.ant{border:2px solid #0b5ed7;border-radius:12px;padding:10px;margin:10px 0;background:#f8f9ff}
 </style>
 </head>
 <body>
@@ -61,6 +61,7 @@ td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 <button class="act" onclick="show('op',this)">➕ Opération</button>
 <button onclick="show('jou',this)">📒 Journal</button>
 <button onclick="show('mem',this)">👥 Membres</button>
+<button onclick="show('ant',this)">🏠 ANTENNES</button>
 <button onclick="show('con',this)">🔍 CONTRÔLE</button>
 <button onclick="show('rap',this)">📊 Rapport</button>
 </div>
@@ -68,27 +69,21 @@ td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 <!-- OPERATION -->
 <div id="op" class="box">
 <h3>➕ Nouvelle Opération</h3>
-<select id="type">
-<option value="Entrée">Entrée - Cotisation / Don / Aide</option>
-<option value="Sortie">Sortie - Dépense / Achat</option>
-</select>
+<select id="type"><option value="Entrée">Entrée - Cotisation / Don / Aide</option><option value="Sortie">Sortie - Dépense / Achat</option></select>
 <input id="nom" placeholder="Nom - Ex: Mamadou Diallo">
 <input id="motif" placeholder="Motif - Ex: Cotisation Janvier / Achat chaises">
 <input id="mont" type="number" placeholder="Montant FG - Ex: 50000">
 <input id="preuve" placeholder="N° Reçu / Preuve - Ex: Reçu N°12">
 <textarea id="note" placeholder="Observation du Commissaire (facultatif)"></textarea>
 <button onclick="addOp()">💾 Enregistrer Opération</button>
-<p class="small">⚠️ Chaque opération doit être validée par les Commissaires aux Comptes. Sans validation, elle reste en attente.</p>
+<p class="small">⚠️ Chaque opération doit être validée par les Commissaires aux Comptes.</p>
 </div>
 
 <!-- JOURNAL -->
 <div id="jou" class="box" style="display:none">
 <h3>📒 Journal des Comptes - AJEERAK</h3>
 <input id="recherche" placeholder="🔍 Rechercher un nom, un motif..." oninput="render()">
-<table>
-<thead><tr><th>Date</th><th>Détail</th><th>Montant</th><th>Statut</th><th>Action</th></tr></thead>
-<tbody id="tbody"></tbody>
-</table>
+<table><thead><tr><th>Date</th><th>Détail</th><th>Montant</th><th>Statut</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table>
 <button class="gray" onclick="effacerTout()">🗑️ Effacer tout (Commissaires seulement)</button>
 </div>
 
@@ -101,66 +96,56 @@ td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 <div id="listeMembres"></div>
 </div>
 
-<!-- CONTROLE - NOUVEAU -->
+<!-- ANTENNES - NOUVEAU -->
+<div id="ant" class="box" style="display:none">
+<h3>🏠 ANTENNES - Payés & Impayés</h3>
+<p class="small">Chaque antenne a sa liste. On voit qui a payé et qui n'a pas payé. Mois par mois, Chef.</p>
+
+<h3>1. Créer une Antenne</h3>
+<input id="aNom" placeholder="Nom Antenne - Ex: Antenne Conakry, Antenne Kindia, Antenne Kankan">
+<button class="orange" onclick="addAntenne()">🏠 Créer Antenne</button>
+
+<h3>2. Ajouter une Personne dans une Antenne</h3>
+<select id="aSelect"></select>
+<input id="aPersonne" placeholder="Nom de la personne - Ex: Mamadou Diallo">
+<input id="aTel" placeholder="Téléphone (facultatif)">
+<select id="aMois">
+<option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option><option>Juillet</option><option>Août</option><option>Septembre</option><option>Octobre</option><option>Novembre</option><option>Décembre</option>
+</select>
+<select id="aStatut">
+<option value="PAYÉ">✅ PAYÉ</option>
+<option value="IMPAYÉ">❌ IMPAYÉ</option>
+</select>
+<input id="aMontant" type="number" placeholder="Montant payé FG - Ex: 50000 (0 si impayé)">
+<button class="green" onclick="addPersonneAntenne()">➕ Ajouter Personne</button>
+
+<h3>3. Filtre</h3>
+<select id="aFiltre" onchange="renderAntennes()">
+<option value="TOUT">Voir TOUT - Payés + Impayés</option>
+<option value="PAYÉ">Voir seulement PAYÉS ✅</option>
+<option value="IMPAYÉ">Voir seulement IMPAYÉS ❌</option>
+</select>
+<select id="aFiltreMois" onchange="renderAntennes()">
+<option value="TOUT">Tous les mois</option><option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option><option>Juillet</option><option>Août</option><option>Septembre</option><option>Octobre</option><option>Novembre</option><option>Décembre</option>
+</select>
+
+<div id="listeAntennes"></div>
+<button class="gray" onclick="copierAntennes()">📋 Copier Liste Impayés pour WhatsApp</button>
+</div>
+
+<!-- CONTROLE -->
 <div id="con" class="box" style="display:none">
 <h3>🔍 CONTRÔLE - Conseil de Contrôle AJEERAK</h3>
-<p class="small">Les Commissaires aux Comptes vérifient tout avant de signer. Rien ne passe sans contrôle.</p>
-
+<p class="small">Les Commissaires aux Comptes vérifient tout avant de signer.</p>
 <div id="controleResume" style="background:#fff3cd;padding:12px;border-radius:10px;margin:10px 0"></div>
-
-<div class="check">
-<b>1. ✅ Contrôle des Reçus</b><br>
-<span class="small">Toutes les opérations ont-elles un reçu ?</span><br>
-<select id="cRecu">
-<option value="OK">✅ Oui - Tous les reçus sont présents</option>
-<option value="NON">❌ Non - Il manque des reçus</option>
-</select>
-</div>
-
-<div class="check">
-<b>2. 💰 Contrôle du Solde Caisse</b><br>
-<span class="small">Le solde correspond-il à l'argent en caisse ?</span><br>
-<select id="cSolde">
-<option value="OK">✅ Oui - Solde correct, argent compté</option>
-<option value="NON">❌ Non - Différence dans la caisse</option>
-</select>
-</div>
-
-<div class="check">
-<b>3. 🧾 Contrôle des Dépenses</b><br>
-<span class="small">Les dépenses sont-elles justifiées ?</span><br>
-<select id="cDep">
-<option value="OK">✅ Oui - Dépenses justifiées</option>
-<option value="NON">❌ Non - Dépenses non justifiées</option>
-</select>
-</div>
-
-<div class="check">
-<b>4. 👥 Contrôle des Cotisations</b><br>
-<span class="small">Les cotisations des membres sont-elles à jour ?</span><br>
-<select id="cCot">
-<option value="OK">✅ Oui - Cotisations à jour</option>
-<option value="NON">❌ Non - Des membres n'ont pas payé</option>
-</select>
-</div>
-
-<div class="check">
-<b>5. 📝 Observation du Contrôleur</b><br>
-<textarea id="cObs" placeholder="Ex: RAS - Tout est propre. / Attention: Reçu N°12 manquant, à fournir avant la prochaine réunion."></textarea>
-</div>
-
-<div class="check">
-<b>6. 🏁 Décision Finale du Conseil de Contrôle</b><br>
-<select id="cDecision">
-<option value="APPROUVÉ">✅ APPROUVÉ - Comptes validés par le Contrôle</option>
-<option value="REFUSÉ">❌ REFUSÉ - Comptes à corriger</option>
-<option value="EN ATTENTE">⏳ EN ATTENTE - Contrôle en cours</option>
-</select>
-</div>
-
+<div class="check"><b>1. ✅ Contrôle des Reçus</b><br><select id="cRecu"><option value="OK">✅ Oui - Tous les reçus sont présents</option><option value="NON">❌ Non - Il manque des reçus</option></select></div>
+<div class="check"><b>2. 💰 Contrôle du Solde Caisse</b><br><select id="cSolde"><option value="OK">✅ Oui - Solde correct, argent compté</option><option value="NON">❌ Non - Différence dans la caisse</option></select></div>
+<div class="check"><b>3. 🧾 Contrôle des Dépenses</b><br><select id="cDep"><option value="OK">✅ Oui - Dépenses justifiées</option><option value="NON">❌ Non - Dépenses non justifiées</option></select></div>
+<div class="check"><b>4. 👥 Contrôle des Cotisations</b><br><select id="cCot"><option value="OK">✅ Oui - Cotisations à jour</option><option value="NON">❌ Non - Des membres n'ont pas payé</option></select></div>
+<div class="check"><b>5. 📝 Observation du Contrôleur</b><br><textarea id="cObs" placeholder="Ex: RAS - Tout est propre. / Attention: Reçu N°12 manquant"></textarea></div>
+<div class="check"><b>6. 🏁 Décision Finale</b><br><select id="cDecision"><option value="APPROUVÉ">✅ APPROUVÉ - Comptes validés</option><option value="REFUSÉ">❌ REFUSÉ - Comptes à corriger</option><option value="EN ATTENTE">⏳ EN ATTENTE - Contrôle en cours</option></select></div>
 <button class="orange" onclick="faireControle()">🔍 Lancer le Contrôle Automatique</button>
 <button class="green" onclick="validerControle()">✍️ Valider et Signer le Contrôle</button>
-
 <div id="resultatControle" style="background:#f8f9fa;padding:12px;border-radius:10px;white-space:pre-line;margin-top:10px">Clique sur Lancer le Contrôle, Chef.</div>
 <button class="gray" onclick="copierControle()">📋 Copier le Contrôle pour WhatsApp</button>
 </div>
@@ -168,7 +153,6 @@ td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 <!-- RAPPORT -->
 <div id="rap" class="box" style="display:none">
 <h3>📊 Rapport des Commissaires aux Comptes</h3>
-<p class="small">Ce rapport est généré automatiquement avec les vrais chiffres de la caisse.</p>
 <div style="background:#f8f9fa;padding:12px;border-radius:10px;white-space:pre-line" id="rapportTxt">Clique sur Générer Rapport, Chef.</div>
 <button onclick="genRapport()">📊 Générer Rapport du Mois</button>
 <button class="green" onclick="copierRapport()">📋 Copier pour WhatsApp AJEERAK</button>
@@ -184,15 +168,15 @@ td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 let ops = JSON.parse(localStorage.getItem('ajeerak_ops_v2')||'[]');
 let membres = JSON.parse(localStorage.getItem('ajeerak_membres')||'[]');
 let controles = JSON.parse(localStorage.getItem('ajeerak_controles')||'[]');
+let antennes = JSON.parse(localStorage.getItem('ajeerak_antennes')||'[]');
 
 function show(id,btn){
-['op','jou','mem','con','rap'].forEach(x=>document.getElementById(x).style.display='none');
+['op','jou','mem','ant','con','rap'].forEach(x=>document.getElementById(x).style.display='none');
 document.getElementById(id).style.display='block';
 document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('act'));
 btn.classList.add('act');
-render(); renderMembres(); updateControleResume();
+render(); renderMembres(); updateControleResume(); renderAntennes();
 }
-
 function addOp(){
 let t=document.getElementById('type').value;
 let n=document.getElementById('nom').value.trim();
@@ -204,18 +188,14 @@ if(!n||!mo||!m){alert('Chef, remplis Nom, Motif et Montant');return;}
 ops.unshift({date:new Date().toLocaleDateString('fr-FR'),type:t,nom:n,motif:mo,mont:Number(m),preuve:p||'Sans reçu',note:note,statut:'En attente'});
 localStorage.setItem('ajeerak_ops_v2',JSON.stringify(ops));
 document.getElementById('nom').value='';document.getElementById('motif').value='';document.getElementById('mont').value='';document.getElementById('preuve').value='';document.getElementById('note').value='';
-alert('Enregistré Chef ! En attente de ta validation.');
-render();
+alert('Enregistré Chef ! En attente de ta validation.');render();
 }
-
 function render(){
 let q=(document.getElementById('recherche')?.value||'').toLowerCase();
-let tin=0,tout=0,val=0,att=0;
-let html='';
+let tin=0,tout=0,val=0,att=0;let html='';
 ops.forEach((o,i)=>{
 if(o.statut!=='Refusé'){if(o.type==='Entrée') tin+=o.mont; else tout+=o.mont;}
-if(o.statut==='Validé') val++;
-if(o.statut==='En attente') att++;
+if(o.statut==='Validé') val++; if(o.statut==='En attente') att++;
 if(q && !(o.nom+' '+o.motif+' '+o.preuve).toLowerCase().includes(q)) return;
 let badge=o.statut==='Validé'?'<span class="ok">✅ Validé</span>':o.statut==='Refusé'?'<span class="ref">❌ Refusé</span>':'<span class="att">⏳ En attente</span>';
 let act=o.statut==='En attente'?`<button style="padding:5px" onclick="valider(${i},'Validé')">✅</button> <button class="red" style="padding:5px" onclick="valider(${i},'Refusé')">❌</button>`:'-';
@@ -229,81 +209,132 @@ document.getElementById('tNb').innerText=ops.length;
 document.getElementById('tVal').innerText=val;
 document.getElementById('tAtt').innerText=att;
 }
-
 function valider(i,s){ops[i].statut=s;localStorage.setItem('ajeerak_ops_v2',JSON.stringify(ops));render();}
 function effacerTout(){if(!confirm('Chef, tu veux vraiment tout effacer ?')) return;ops=[];localStorage.setItem('ajeerak_ops_v2',JSON.stringify(ops));render();}
 function addMembre(){
-let n=document.getElementById('mNom').value.trim();
-let t=document.getElementById('mTel').value.trim();
+let n=document.getElementById('mNom').value.trim();let t=document.getElementById('mTel').value.trim();
 if(!n){alert('Mets le nom du membre Chef');return;}
 membres.unshift({nom:n,tel:t,date:new Date().toLocaleDateString('fr-FR')});
 localStorage.setItem('ajeerak_membres',JSON.stringify(membres));
-document.getElementById('mNom').value='';document.getElementById('mTel').value='';
-renderMembres();alert('Membre ajouté Chef !');
+document.getElementById('mNom').value='';document.getElementById('mTel').value='';renderMembres();alert('Membre ajouté Chef !');
 }
 function renderMembres(){
-let h='';
-membres.forEach((m,i)=>{h+=`<div style="border-bottom:1px solid #eee;padding:8px 0"><b>${m.nom}</b> - ${m.tel||'Pas de numéro'}<br><span class="small">Inscrit le ${m.date}</span> <button class="red" style="width:auto;padding:4px 10px;float:right" onclick="supMembre(${i})">Supprimer</button></div>`;});
+let h='';membres.forEach((m,i)=>{h+=`<div style="border-bottom:1px solid #eee;padding:8px 0"><b>${m.nom}</b> - ${m.tel||'Pas de numéro'}<br><span class="small">Inscrit le ${m.date}</span> <button class="red" style="width:auto;padding:4px 10px;float:right" onclick="supMembre(${i})">Supprimer</button></div>`;});
 document.getElementById('listeMembres').innerHTML=h||'<p class="small">Aucun membre pour le moment</p>';
 }
 function supMembre(i){membres.splice(i,1);localStorage.setItem('ajeerak_membres',JSON.stringify(membres));renderMembres();}
 
+// ===== ANTENNES =====
+function addAntenne(){
+let n=document.getElementById('aNom').value.trim();
+if(!n){alert('Mets le nom de l\'antenne Chef');return;}
+antennes.push({nom:n,personnes:[]});
+localStorage.setItem('ajeerak_antennes',JSON.stringify(antennes));
+document.getElementById('aNom').value='';renderAntennes();alert('Antenne créée Chef : '+n);
+}
+function addPersonneAntenne(){
+let idx=document.getElementById('aSelect').value;
+if(idx===''||!antennes[idx]){alert('Crée d\'abord une antenne Chef');return;}
+let nom=document.getElementById('aPersonne').value.trim();
+if(!nom){alert('Mets le nom de la personne Chef');return;}
+let tel=document.getElementById('aTel').value.trim();
+let mois=document.getElementById('aMois').value;
+let statut=document.getElementById('aStatut').value;
+let montant=Number(document.getElementById('aMontant').value||0);
+antennes[idx].personnes.push({nom:nom,tel:tel,mois:mois,statut:statut,montant:montant});
+localStorage.setItem('ajeerak_antennes',JSON.stringify(antennes));
+document.getElementById('aPersonne').value='';document.getElementById('aTel').value='';document.getElementById('aMontant').value='';
+renderAntennes();alert(nom+' ajouté Chef - '+statut);
+}
+function changerStatut(ai,pi){
+let p=antennes[ai].personnes[pi];
+p.statut = p.statut==='PAYÉ' ? 'IMPAYÉ' : 'PAYÉ';
+if(p.statut==='IMPAYÉ') p.montant=0;
+localStorage.setItem('ajeerak_antennes',JSON.stringify(antennes));
+renderAntennes();
+}
+function supPersonne(ai,pi){
+if(!confirm('Supprimer cette personne Chef ?')) return;
+antennes[ai].personnes.splice(pi,1);
+localStorage.setItem('ajeerak_antennes',JSON.stringify(antennes));renderAntennes();
+}
+function supAntenne(ai){
+if(!confirm('Supprimer toute l\'antenne Chef ?')) return;
+antennes.splice(ai,1);
+localStorage.setItem('ajeerak_antennes',JSON.stringify(antennes));renderAntennes();
+}
+function renderAntennes(){
+let sel=document.getElementById('aSelect');
+sel.innerHTML=antennes.map((a,i)=>`<option value="${i}">${a.nom}</option>`).join('')||'<option value="">Pas d\'antenne - Crée une antenne</option>';
+let filtre=document.getElementById('aFiltre').value;
+let filtreMois=document.getElementById('aFiltreMois').value;
+let html='';
+if(!antennes.length){document.getElementById('listeAntennes').innerHTML='<p class="small">Pas d\'antenne. Crée Antenne Conakry, Kindia, etc. Chef.</p>';return;}
+antennes.forEach((a,ai)=>{
+let total=a.personnes.length;
+let payes=a.personnes.filter(p=>p.statut==='PAYÉ').length;
+let impayes=total-payes;
+let totalMontant=a.personnes.reduce((s,p)=>s+(p.statut==='PAYÉ'?p.montant:0),0);
+html+=`<div class="ant"><b>🏠 ${a.nom}</b> <button class="red" style="width:auto;padding:4px 10px;float:right" onclick="supAntenne(${ai})">Supprimer Antenne</button><br><span class="small">Total : ${total} personnes | ✅ Payés : ${payes} | ❌ Impayés : ${impayes} | 💰 Total collecté : ${totalMontant.toLocaleString()} FG</span><br><br>`;
+a.personnes.forEach((p,pi)=>{
+if(filtre!=='TOUT' && p.statut!==filtre) return;
+if(filtreMois!=='TOUT' && p.mois!==filtreMois) return;
+let badge=p.statut==='PAYÉ'?'<span class="ok">✅ PAYÉ</span>':'<span class="ref">❌ IMPAYÉ</span>';
+html+=`<div style="border-bottom:1px solid #ddd;padding:6px 0"><b>${p.nom}</b> ${badge}<br><span class="small">${p.mois} - ${p.tel||'Pas de numéro'} - ${p.montant.toLocaleString()} FG</span><br><button class="green" style="width:auto;padding:5px 10px;margin-top:4px" onclick="changerStatut(${ai},${pi})">${p.statut==='PAYÉ'?'Mettre IMPAYÉ ❌':'Mettre PAYÉ ✅'}</button> <button class="red" style="width:auto;padding:5px 10px" onclick="supPersonne(${ai},${pi})">Supprimer</button></div>`;
+});
+html+=`</div>`;
+});
+document.getElementById('listeAntennes').innerHTML=html;
+}
+function copierAntennes(){
+let filtreMois=document.getElementById('aFiltreMois').value;
+let txt=`🏠 LISTE ANTENNES - AJEERAK BÖRÖ BÖRÖ\nDate : ${new Date().toLocaleDateString('fr-FR')}\n\n`;
+antennes.forEach(a=>{
+let imp=a.personnes.filter(p=>p.statut==='IMPAYÉ' && (filtreMois==='TOUT' || p.mois===filtreMois));
+let pay=a.personnes.filter(p=>p.statut==='PAYÉ' && (filtreMois==='TOUT' || p.mois===filtreMois));
+txt+=`--- ${a.nom} ---\n✅ PAYÉS (${pay.length}) :\n${pay.map(p=>`- ${p.nom} (${p.mois}) - ${p.montant.toLocaleString()} FG`).join('\n')||'Aucun'}\n\n❌ IMPAYÉS (${imp.length}) :\n${imp.map(p=>`- ${p.nom} (${p.mois})`).join('\n')||'Aucun - Tout le monde a payé !'}\n\n`;
+});
+txt+=`Signé : Bakary Sidibe & Balla Keita - Commissaires aux Comptes`;
+navigator.clipboard.writeText(txt);alert('Liste copiée Chef ! Colle dans WhatsApp');
+}
+
 // ===== CONTROLE =====
 function updateControleResume(){
 let tin=0,tout=0,sansRecu=0,att=0;
-ops.forEach(o=>{
-if(o.statut!=='Refusé'){if(o.type==='Entrée')tin+=o.mont;else tout+=o.mont;}
-if(o.preuve==='Sans reçu' || o.preuve.toLowerCase().includes('sans')) sansRecu++;
-if(o.statut==='En attente') att++;
-});
+ops.forEach(o=>{if(o.statut!=='Refusé'){if(o.type==='Entrée')tin+=o.mont;else tout+=o.mont;} if(o.preuve==='Sans reçu'||o.preuve.toLowerCase().includes('sans')) sansRecu++; if(o.statut==='En attente') att++;});
 document.getElementById('controleResume').innerHTML=`<b>📊 Résumé à Contrôler :</b><br>Entrées : ${tin.toLocaleString()} FG | Dépenses : ${tout.toLocaleString()} FG | Solde : ${(tin-tout).toLocaleString()} FG<br>⚠️ Sans reçu : ${sansRecu} | ⏳ En attente : ${att} | 👥 Membres : ${membres.length} | Contrôles déjà faits : ${controles.length}`;
 }
-
 function faireControle(){
 let tin=0,tout=0,sansRecu=[],att=[],gros=[];
-ops.forEach(o=>{
-if(o.statut!=='Refusé'){if(o.type==='Entrée')tin+=o.mont;else tout+=o.mont;}
-if(o.preuve==='Sans reçu' || o.preuve.toLowerCase().includes('sans')) sansRecu.push(o.nom+' - '+o.motif+' - '+o.mont.toLocaleString()+' FG');
-if(o.statut==='En attente') att.push(o.nom+' - '+o.motif);
-if(o.mont>=200000) gros.push(o.nom+' - '+o.motif+' - '+o.mont.toLocaleString()+' FG');
-});
-let txt=`🔍 CONTRÔLE AUTOMATIQUE - AJEERAK BÖRÖ BÖRÖ\n\nDate : ${new Date().toLocaleDateString('fr-FR')}\nContrôleurs : Bakary Sidibe & Balla Keita\n\nENTRÉES : ${tin.toLocaleString()} FG\nDÉPENSES : ${tout.toLocaleString()} FG\nSOLDE : ${(tin-tout).toLocaleString()} FG\n\n--- ALERTES DU CONTRÔLE ---\nSans reçu (${sansRecu.length}) :\n${sansRecu.length? sansRecu.join('\n') : 'Aucun - Parfait Chef !'}\n\nEn attente (${att.length}) :\n${att.length? att.join('\n') : 'Aucune - Tout validé !'}\n\nGros montants >= 200.000 FG (${gros.length}) :\n${gros.length? gros.join('\n') : 'Aucun gros montant.'}\n\nCONCLUSION : ${sansRecu.length>0 || att.length>0 ? '⚠️ ATTENTION - Il y a des points à corriger avant de signer.' : '✅ RAS - Contrôle propre, on peut signer.'}`;
+ops.forEach(o=>{if(o.statut!=='Refusé'){if(o.type==='Entrée')tin+=o.mont;else tout+=o.mont;} if(o.preuve==='Sans reçu'||o.preuve.toLowerCase().includes('sans')) sansRecu.push(o.nom+' - '+o.motif+' - '+o.mont.toLocaleString()+' FG'); if(o.statut==='En attente') att.push(o.nom+' - '+o.motif); if(o.mont>=200000) gros.push(o.nom+' - '+o.motif+' - '+o.mont.toLocaleString()+' FG');});
+let txt=`🔍 CONTRÔLE AUTOMATIQUE - AJEERAK BÖRÖ BÖRÖ\n\nDate : ${new Date().toLocaleDateString('fr-FR')}\nContrôleurs : Bakary Sidibe & Balla Keita\n\nENTRÉES : ${tin.toLocaleString()} FG\nDÉPENSES : ${tout.toLocaleString()} FG\nSOLDE : ${(tin-tout).toLocaleString()} FG\n\n--- ALERTES ---\nSans reçu (${sansRecu.length}) :\n${sansRecu.length? sansRecu.join('\n') : 'Aucun - Parfait Chef !'}\n\nEn attente (${att.length}) :\n${att.length? att.join('\n') : 'Aucune - Tout validé !'}\n\nGros montants (${gros.length}) :\n${gros.length? gros.join('\n') : 'Aucun gros montant.'}\n\nCONCLUSION : ${sansRecu.length>0 || att.length>0 ? '⚠️ ATTENTION - Points à corriger avant de signer.' : '✅ RAS - Contrôle propre, on peut signer.'}`;
 document.getElementById('resultatControle').innerText=txt;
 }
-
 function validerControle(){
-let recu=document.getElementById('cRecu').value;
-let solde=document.getElementById('cSolde').value;
-let dep=document.getElementById('cDep').value;
-let cot=document.getElementById('cCot').value;
-let obs=document.getElementById('cObs').value.trim()||'RAS';
-let dec=document.getElementById('cDecision').value;
-let tin=0,tout=0; ops.forEach(o=>{if(o.statut!=='Refusé'){if(o.type==='Entrée')tin+=o.mont;else tout+=o.mont;}});
-let txt=`🔍 RAPPORT DE CONTRÔLE - AJEERAK BÖRÖ BÖRÖ\n\nDate du contrôle : ${new Date().toLocaleDateString('fr-FR')}\nConseil de Contrôle : Bakary Sidibe & Balla Keita\n\n1. Contrôle des Reçus : ${recu==='OK'?'✅ OK':'❌ NON'}\n2. Contrôle du Solde : ${solde==='OK'?'✅ OK':'❌ NON'} - Solde : ${(tin-tout).toLocaleString()} FG\n3. Contrôle des Dépenses : ${dep==='OK'?'✅ OK':'❌ NON'}\n4. Contrôle des Cotisations : ${cot==='OK'?'✅ OK':'❌ NON'}\n\nObservation : ${obs}\n\nDÉCISION FINALE : ${dec}\n\nSigné : Bakary Sidibe & Balla Keita\nCommissaires aux Comptes - Conseil de Contrôle AJEERAK`;
+let recu=document.getElementById('cRecu').value;let solde=document.getElementById('cSolde').value;let dep=document.getElementById('cDep').value;let cot=document.getElementById('cCot').value;let obs=document.getElementById('cObs').value.trim()||'RAS';let dec=document.getElementById('cDecision').value;
+let tin=0,tout=0;ops.forEach(o=>{if(o.statut!=='Refusé'){if(o.type==='Entrée')tin+=o.mont;else tout+=o.mont;}});
+let txt=`🔍 RAPPORT DE CONTRÔLE - AJEERAK BÖRÖ BÖRÖ\n\nDate : ${new Date().toLocaleDateString('fr-FR')}\nConseil de Contrôle : Bakary Sidibe & Balla Keita\n\n1. Reçus : ${recu==='OK'?'✅ OK':'❌ NON'}\n2. Solde : ${solde==='OK'?'✅ OK':'❌ NON'} - Solde : ${(tin-tout).toLocaleString()} FG\n3. Dépenses : ${dep==='OK'?'✅ OK':'❌ NON'}\n4. Cotisations : ${cot==='OK'?'✅ OK':'❌ NON'}\n\nObservation : ${obs}\n\nDÉCISION : ${dec}\n\nSigné : Bakary Sidibe & Balla Keita`;
 document.getElementById('resultatControle').innerText=txt;
 controles.unshift({date:new Date().toLocaleDateString('fr-FR'),decision:dec,obs:obs,texte:txt});
-localStorage.setItem('ajeerak_controles',JSON.stringify(controles));
-updateControleResume();
-alert('Contrôle signé Chef ! Décision : '+dec);
+localStorage.setItem('ajeerak_controles',JSON.stringify(controles));updateControleResume();alert('Contrôle signé Chef ! Décision : '+dec);
 }
-
 function copierControle(){
 let t=document.getElementById('resultatControle').innerText;
-if(!t || t.includes('Clique sur')){alert('Lance d\'abord le Contrôle Chef');return;}
-navigator.clipboard.writeText(t);alert('Contrôle copié Chef ! Colle dans WhatsApp AJEERAK');
+if(!t||t.includes('Clique sur')){alert('Lance d\'abord le Contrôle Chef');return;}
+navigator.clipboard.writeText(t);alert('Contrôle copié Chef !');
 }
-
 function genRapport(){
 let tin=0,tout=0,val=0;ops.forEach(o=>{if(o.statut!=='Refusé'){if(o.type==='Entrée')tin+=o.mont;else tout+=o.mont;} if(o.statut==='Validé')val++;});
-let txt=`RAPPORT COMMISSAIRES AUX COMPTES - AJEERAK BÖRÖ BÖRÖ\n\nDate : ${new Date().toLocaleDateString('fr-FR')}\nCommissaires aux Comptes : Bakary Sidibe & Balla Keita\nAssociation : AJEERAK BÖRÖ BÖRÖ\n\n--------------------------------\nTOTAL ENTRÉES : ${tin.toLocaleString()} FG\nTOTAL DÉPENSES : ${tout.toLocaleString()} FG\nSOLDE EN CAISSE : ${(tin-tout).toLocaleString()} FG\n--------------------------------\nNombre d'opérations : ${ops.length}\nOpérations Validées : ${val}\nMembres enregistrés : ${membres.length}\nContrôles effectués : ${controles.length}\n\nCONCLUSION DES COMMISSAIRES :\nLes comptes ont été vérifiés avec transparence.\nToute dépense sans reçu a été signalée et refusée.\nLa caisse est sous contrôle.\n\nSigné : Bakary Sidibe & Balla Keita\nCommissaires aux Comptes - AJEERAK`;
+let totalAntennePayes=0,totalAntenneImpayes=0;antennes.forEach(a=>{a.personnes.forEach(p=>{if(p.statut==='PAYÉ')totalAntennePayes++;else totalAntenneImpayes++;});});
+let txt=`RAPPORT COMMISSAIRES AUX COMPTES - AJEERAK BÖRÖ BÖRÖ\n\nDate : ${new Date().toLocaleDateString('fr-FR')}\nCommissaires : Bakary Sidibe & Balla Keita\n\nTOTAL ENTRÉES : ${tin.toLocaleString()} FG\nTOTAL DÉPENSES : ${tout.toLocaleString()} FG\nSOLDE : ${(tin-tout).toLocaleString()} FG\n\nOpérations : ${ops.length} | Validées : ${val}\nMembres : ${membres.length}\nAntennes : ${antennes.length} | Payés : ${totalAntennePayes} | Impayés : ${totalAntenneImpayes}\nContrôles : ${controles.length}\n\nCONCLUSION : Comptes vérifiés avec transparence.\n\nSigné : Bakary Sidibe & Balla Keita`;
 document.getElementById('rapportTxt').innerText=txt;
 }
 function copierRapport(){
 let t=document.getElementById('rapportTxt').innerText;
-if(!t || t.includes('Clique sur')){alert('Clique d\'abord sur Générer Rapport Chef');return;}
-navigator.clipboard.writeText(t);alert('Copié Chef ! Colle-le dans WhatsApp AJEERAK');
+if(!t||t.includes('Clique sur')){alert('Clique d\'abord sur Générer Rapport Chef');return;}
+navigator.clipboard.writeText(t);alert('Copié Chef !');
 }
-render(); renderMembres(); updateControleResume();
+render();renderMembres();updateControleResume();renderAntennes();
 </script>
 </body>
 </html>
