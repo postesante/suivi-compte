@@ -38,7 +38,7 @@ td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 
 <div class="h">
 <b>👑 AJEERAK BÖRÖ BÖRÖ</b>
-<p>Bakary Sidibe - Commissaire aux Comptes</p>
+<p>Bakary Sidibe & Balla Keita - Commissaires aux Comptes</p>
 <p>Suivi des Comptes - Transparent, Sécurisé, Formidable</p>
 </div>
 
@@ -74,7 +74,7 @@ td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 <input id="preuve" placeholder="N° Reçu / Preuve - Ex: Reçu N°12">
 <textarea id="note" placeholder="Observation du Commissaire (facultatif)"></textarea>
 <button onclick="addOp()">💾 Enregistrer Opération</button>
-<p class="small">⚠️ Chaque opération doit être validée par toi, le Commissaire aux Comptes. Sans validation, elle reste en attente.</p>
+<p class="small">⚠️ Chaque opération doit être validée par les Commissaires aux Comptes. Sans validation, elle reste en attente.</p>
 </div>
 
 <!-- JOURNAL -->
@@ -85,7 +85,7 @@ td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 <thead><tr><th>Date</th><th>Détail</th><th>Montant</th><th>Statut</th><th>Action</th></tr></thead>
 <tbody id="tbody"></tbody>
 </table>
-<button class="gray" onclick="effacerTout()">🗑️ Effacer tout (Commissaire seulement)</button>
+<button class="gray" onclick="effacerTout()">🗑️ Effacer tout (Commissaires seulement)</button>
 </div>
 
 <!-- MEMBRES -->
@@ -99,7 +99,7 @@ td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 
 <!-- RAPPORT -->
 <div id="rap" class="box" style="display:none">
-<h3>📊 Rapport du Commissaire aux Comptes</h3>
+<h3>📊 Rapport des Commissaires aux Comptes</h3>
 <p class="small">Ce rapport est généré automatiquement avec les vrais chiffres de la caisse.</p>
 <div style="background:#f8f9fa;padding:12px;border-radius:10px;white-space:pre-line" id="rapportTxt">Clique sur Générer Rapport, Chef.</div>
 <button onclick="genRapport()">📊 Générer Rapport du Mois</button>
@@ -108,8 +108,8 @@ td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:to
 </div>
 
 <div class="box" style="text-align:center">
-<span class="badge">AJEERAK BÖRÖ BÖRÖ - Développé pour Bakary Sidibe</span>
-<p class="small">Application de suivi des comptes - Commissaire aux Comptes<br>Toutes les données restent enregistrées dans ton téléphone.</p>
+<span class="badge">AJEERAK BÖRÖ BÖRÖ - Développé pour Bakary Sidibe & Balla Keita</span>
+<p class="small">Application de suivi des comptes - Commissaires aux Comptes<br>Toutes les données restent enregistrées dans ton téléphone.</p>
 </div>
 
 <script>
@@ -184,7 +184,7 @@ function supMembre(i){membres.splice(i,1);localStorage.setItem('ajeerak_membres'
 
 function genRapport(){
 let tin=0,tout=0,val=0;ops.forEach(o=>{if(o.statut!=='Refusé'){if(o.type==='Entrée')tin+=o.mont;else tout+=o.mont;} if(o.statut==='Validé')val++;});
-let txt=`RAPPORT COMMISSAIRE AUX COMPTES - AJEERAK BÖRÖ BÖRÖ\n\nDate : ${new Date().toLocaleDateString('fr-FR')}\nCommissaire aux Comptes : Bakary Sidibe\nAssociation : AJEERAK BÖRÖ BÖRÖ\n\n--------------------------------\nTOTAL ENTRÉES : ${tin.toLocaleString()} FG\nTOTAL DÉPENSES : ${tout.toLocaleString()} FG\nSOLDE EN CAISSE : ${(tin-tout).toLocaleString()} FG\n--------------------------------\nNombre d'opérations : ${ops.length}\nOpérations Validées : ${val}\nMembres enregistrés : ${membres.length}\n\nCONCLUSION DU COMMISSAIRE :\nLes comptes ont été vérifiés avec transparence.\nToute dépense sans reçu a été signalée et refusée.\nLa caisse est sous contrôle.\n\nSigné : Bakary Sidibe\nCommissaire aux Comptes - AJEERAK`;
+let txt=`RAPPORT COMMISSAIRES AUX COMPTES - AJEERAK BÖRÖ BÖRÖ\n\nDate : ${new Date().toLocaleDateString('fr-FR')}\nCommissaires aux Comptes : Bakary Sidibe & Balla Keita\nAssociation : AJEERAK BÖRÖ BÖRÖ\n\n--------------------------------\nTOTAL ENTRÉES : ${tin.toLocaleString()} FG\nTOTAL DÉPENSES : ${tout.toLocaleString()} FG\nSOLDE EN CAISSE : ${(tin-tout).toLocaleString()} FG\n--------------------------------\nNombre d'opérations : ${ops.length}\nOpérations Validées : ${val}\nMembres enregistrés : ${membres.length}\n\nCONCLUSION DES COMMISSAIRES :\nLes comptes ont été vérifiés avec transparence.\nToute dépense sans reçu a été signalée et refusée.\nLa caisse est sous contrôle.\n\nSigné : Bakary Sidibe & Balla Keita\nCommissaires aux Comptes - AJEERAK`;
 document.getElementById('rapportTxt').innerText=txt;
 }
 function copierRapport(){
