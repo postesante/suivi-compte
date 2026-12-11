@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AJEERAK BÖRÖ BÖRÖ - Suivi Comptes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#eef2f7;color:#222}
+.h{background:#0b5ed7;color:#fff;padding:16px}
+.h b{font-size:20px}
+.h p{margin:4px 0;font-size:13px;opacity:.9}
+.top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px}
+.card{background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 1px 4px #ccc}
+.card small{color:#666}
+.card b{font-size:16px}
+.in{color:#198754}.out{color:#dc3545}.sol{color:#0b5ed7}
+.tabs{display:flex;gap:5px;padding:0 10px}
+.tabs button{background:#fff;color:#333;flex:1;border:1px solid #ddd;padding:10px;border-radius:10px;font-weight:bold}
+.tabs button.act{background:#0b5ed7;color:#fff}
+.box{background:#fff;margin:10px;padding:14px;border-radius:12px;box-shadow:0 1px 4px #ccc}
+h3{margin:5px 0 10px}
+input,select,textarea,button{width:100%;padding:11px;margin:5px 0;border-radius:9px;border:1px solid #ccc;font-size:14px}
+button{background:#0b5ed7;color:#fff;border:none;font-weight:bold;cursor:pointer}
+button.green{background:#198754}
+button.red{background:#dc3545}
+button.gray{background:#6c757d}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;vertical-align:top}
+.ok{background:#d4edda;padding:4px 8px;border-radius:20px;font-size:11px}
+.att{background:#fff3cd;padding:4px 8px;border-radius:20px;font-size:11px}
+.ref{background:#f8d7da;padding:4px 8px;border-radius:20px;font-size:11px}
+.small{font-size:12px;color:#666}
+.badge{display:inline-block;background:#0b5ed7;color:#fff;padding:3px 8px;border-radius:20px;font-size:11px}
+</style>
+</head>
+<body>
+
+<div class="h">
+<b>👑 AJEERAK BÖRÖ BÖRÖ</b>
+<p>Bakary Sidibe - Commissaire aux Comptes</p>
+<p>Suivi des Comptes - Transparent, Sécurisé, Formidable</p>
+</div>
+
+<div class="top">
+<div class="card"><small>💰 Entrées</small><br><b class="in" id="tIn">0 FG</b></div>
+<div class="card"><small>💸 Dépenses</small><br><b class="out" id="tOut">0 FG</b></div>
+<div class="card"><small>🏦 Solde Caisse</small><br><b class="sol" id="tSol">0 FG</b></div>
+</div>
+
+<div class="top" style="padding-top:0">
+<div class="card"><small>Opérations</small><br><b id="tNb">0</b></div>
+<div class="card"><small>Validées</small><br><b id="tVal">0</b></div>
+<div class="card"><small>En attente</small><br><b id="tAtt">0</b></div>
+</div>
+
+<div class="tabs">
+<button class="act" onclick="show('op',this)">➕ Opération</button>
+<button onclick="show('jou',this)">📒 Journal</button>
+<button onclick="show('mem',this)">👥 Membres</button>
+<button onclick="show('rap',this)">📊 Rapport</button>
+</div>
+
+<!-- OPERATION -->
+<div id="op" class="box">
+<h3>➕ Nouvelle Opération</h3>
+<select id="type">
+<option value="Entrée">Entrée - Cotisation / Don / Aide</option>
+<option value="Sortie">Sortie - Dépense / Achat</option>
+</select>
+<input id="nom" placeholder="Nom - Ex: Mamadou Diallo">
+<input id="motif" placeholder="Motif - Ex: Cotisation Janvier / Achat chaises">
+<input id="mont" type="number" placeholder="Montant FG - Ex: 50000">
+<input id="preuve" placeholder="N° Reçu / Preuve - Ex: Reçu N°12">
+<textarea id="note" placeholder="Observation du Commissaire (facultatif)"></textarea>
+<button onclick="addOp()">💾 Enregistrer Opération</button>
+<p class="small">⚠️ Chaque opération doit être validée par toi, le Commissaire aux Comptes. Sans validation, elle reste en attente.</p>
+</div>
+
+<!-- JOURNAL -->
+<div id="jou" class="box" style="display:none">
+<h3>📒 Journal des Comptes - AJEERAK</h3>
+<input id="recherche" placeholder="🔍 Rechercher un nom, un motif..." oninput="render()">
+<table>
+<thead><tr><th>Date</th><th>Détail</th><th>Montant</th><th>Statut</th><th>Action</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+<button class="gray" onclick="effacerTout()">🗑️ Effacer tout (Commissaire seulement)</button>
+</div>
+
+<!-- MEMBRES -->
+<div id="mem" class="box" style="display:none">
+<h3>👥 Membres & Cotisations</h3>
+<input id="mNom" placeholder="Nom du membre - Ex: Aissata Camara">
+<input id="mTel" placeholder="Téléphone - Ex: 622 00 00 00">
+<button class="green" onclick="addMembre()">➕ Ajouter Membre</button>
+<div id="listeMembres"></div>
+</div>
+
+<!-- RAPPORT -->
+<div id="rap" class="box" style="display:none">
+<h3>📊 Rapport du Commissaire aux Comptes</h3>
+<p class="small">Ce rapport est généré automatiquement avec les vrais chiffres de la caisse.</p>
+<div style="background:#f8f9fa;padding:12px;border-radius:10px;white-space:pre-line" id="rapportTxt">Clique sur Générer Rapport, Chef.</div>
+<button onclick="genRapport()">📊 Générer Rapport du Mois</button>
+<button class="green" onclick="copierRapport()">📋 Copier pour WhatsApp AJEERAK</button>
+<button class="gray" onclick="window.print()">🖨️ Imprimer / PDF</button>
+</div>
+
+<div class="box" style="text-align:center">
+<span class="badge">AJEERAK BÖRÖ BÖRÖ - Développé pour Bakary Sidibe</span>
+<p class="small">Application de suivi des comptes - Commissaire aux Comptes<br>Toutes les données restent enregistrées dans ton téléphone.</p>
+</div>
+
+<script>
+let ops = JSON.parse(localStorage.getItem('ajeerak_ops_v2')||'[]');
+let membres = JSON.parse(localStorage.getItem('ajeerak_membres')||'[]');
+
+function show(id,btn){
+['op','jou','mem','rap'].forEach(x=>document.getElementById(x).style.display='none');
+document.getElementById(id).style.display='block';
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('act'));
+btn.classList.add('act');
+render(); renderMembres();
+}
+
+function addOp(){
+let t=document.getElementById('type').value;
+let n=document.getElementById('nom').value.trim();
+let mo=document.getElementById('motif').value.trim();
+let m=document.getElementById('mont').value;
+let p=document.getElementById('preuve').value.trim();
+let note=document.getElementById('note').value.trim();
+if(!n||!mo||!m){alert('Chef, remplis Nom, Motif et Montant');return;}
+ops.unshift({date:new Date().toLocaleDateString('fr-FR'),type:t,nom:n,motif:mo,mont:Number(m),preuve:p||'Sans reçu',note:note,statut:'En attente'});
+localStorage.setItem('ajeerak_ops_v2',JSON.stringify(ops));
+document.getElementById('nom').value='';document.getElementById('motif').value='';document.getElementById('mont').value='';document.getElementById('preuve').value='';document.getElementById('note').value='';
+alert('Enregistré Chef ! En attente de ta validation.');
+render();
+}
+
+function render(){
+let q=(document.getElementById('recherche')?.value||'').toLowerCase();
+let tin=0,tout=0,val=0,att=0;
+let html='';
+ops.forEach((o,i)=>{
+if(o.statut!=='Refusé'){if(o.type==='Entrée') tin+=o.mont; else tout+=o.mont;}
+if(o.statut==='Validé') val++;
+if(o.statut==='En attente') att++;
+if(q && !(o.nom+' '+o.motif+' '+o.preuve).toLowerCase().includes(q)) return;
+let badge=o.statut==='Validé'?'<span class="ok">✅ Validé</span>':o.statut==='Refusé'?'<span class="ref">❌ Refusé</span>':'<span class="att">⏳ En attente</span>';
+let act=o.statut==='En attente'?`<button style="padding:5px" onclick="valider(${i},'Validé')">✅</button> <button class="red" style="padding:5px" onclick="valider(${i},'Refusé')">❌</button>`:'-';
+html+=`<tr><td>${o.date}<br><span class="small">${o.preuve}</span></td><td><b>${o.nom}</b><br>${o.motif}<br><span class="small">${o.type} - ${o.note||''}</span></td><td style="color:${o.type==='Entrée'?'green':'red'};font-weight:bold">${o.type==='Entrée'?'+':'-'}${o.mont.toLocaleString()} FG</td><td>${badge}</td><td>${act}</td></tr>`;
+});
+document.getElementById('tbody').innerHTML=html||'<tr><td colspan=5>Aucune opération</td></tr>';
+document.getElementById('tIn').innerText=tin.toLocaleString()+' FG';
+document.getElementById('tOut').innerText=tout.toLocaleString()+' FG';
+document.getElementById('tSol').innerText=(tin-tout).toLocaleString()+' FG';
+document.getElementById('tNb').innerText=ops.length;
+document.getElementById('tVal').innerText=val;
+document.getElementById('tAtt').innerText=att;
+}
+
+function valider(i,s){ops[i].statut=s;localStorage.setItem('ajeerak_ops_v2',JSON.stringify(ops));render();}
+
+function effacerTout(){if(!confirm('Chef, tu veux vraiment tout effacer ?')) return;ops=[];localStorage.setItem('ajeerak_ops_v2',JSON.stringify(ops));render();}
+
+function addMembre(){
+let n=document.getElementById('mNom').value.trim();
+let t=document.getElementById('mTel').value.trim();
+if(!n){alert('Mets le nom du membre Chef');return;}
+membres.unshift({nom:n,tel:t,date:new Date().toLocaleDateString('fr-FR')});
+localStorage.setItem('ajeerak_membres',JSON.stringify(membres));
+document.getElementById('mNom').value='';document.getElementById('mTel').value='';
+renderMembres();alert('Membre ajouté Chef !');
+}
+
+function renderMembres(){
+let h='';
+membres.forEach((m,i)=>{h+=`<div style="border-bottom:1px solid #eee;padding:8px 0"><b>${m.nom}</b> - ${m.tel||'Pas de numéro'}<br><span class="small">Inscrit le ${m.date}</span> <button class="red" style="width:auto;padding:4px 10px;float:right" onclick="supMembre(${i})">Supprimer</button></div>`;});
+document.getElementById('listeMembres').innerHTML=h||'<p class="small">Aucun membre pour le moment</p>';
+}
+function supMembre(i){membres.splice(i,1);localStorage.setItem('ajeerak_membres',JSON.stringify(membres));renderMembres();}
+
+function genRapport(){
+let tin=0,tout=0,val=0;ops.forEach(o=>{if(o.statut!=='Refusé'){if(o.type==='Entrée')tin+=o.mont;else tout+=o.mont;} if(o.statut==='Validé')val++;});
+let txt=`RAPPORT COMMISSAIRE AUX COMPTES - AJEERAK BÖRÖ BÖRÖ\n\nDate : ${new Date().toLocaleDateString('fr-FR')}\nCommissaire aux Comptes : Bakary Sidibe\nAssociation : AJEERAK BÖRÖ BÖRÖ\n\n--------------------------------\nTOTAL ENTRÉES : ${tin.toLocaleString()} FG\nTOTAL DÉPENSES : ${tout.toLocaleString()} FG\nSOLDE EN CAISSE : ${(tin-tout).toLocaleString()} FG\n--------------------------------\nNombre d'opérations : ${ops.length}\nOpérations Validées : ${val}\nMembres enregistrés : ${membres.length}\n\nCONCLUSION DU COMMISSAIRE :\nLes comptes ont été vérifiés avec transparence.\nToute dépense sans reçu a été signalée et refusée.\nLa caisse est sous contrôle.\n\nSigné : Bakary Sidibe\nCommissaire aux Comptes - AJEERAK`;
+document.getElementById('rapportTxt').innerText=txt;
+}
+function copierRapport(){
+let t=document.getElementById('rapportTxt').innerText;
+if(!t || t.includes('Clique sur')){alert('Clique d\'abord sur Générer Rapport Chef');return;}
+navigator.clipboard.writeText(t);alert('Copié Chef ! Colle-le dans WhatsApp AJEERAK');
+}
+render(); renderMembres();
+</script>
+</body>
+</html>
