@@ -35,9 +35,31 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 .badge-ant{background:#ffc107;color:#000;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
 label{font-size:13px;font-weight:bold}
 .live{background:#d4edda;color:#155724;padding:8px;border-radius:8px;text-align:center;font-weight:bold;font-size:13px}
+#ecranConnexion{position:fixed;inset:0;background:#0b5ed7;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginBox{background:#fff;width:100%;max-width:380px;border-radius:16px;padding:22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.loginBox img{width:80px;height:80px;object-fit:cover;border-radius:50%;border:3px solid #0b5ed7}
+#msgErreur{color:#dc3545;font-weight:bold;font-size:13px;min-height:20px}
+#appCachee{display:none}
 </style>
 </head>
 <body>
+
+<div id="ecranConnexion">
+  <div class="loginBox">
+    <img src="icon-192.jpg" alt="AJEERAK">
+    <h2 style="margin:10px 0 0">👑 AJEERAK BÖRÖ BÖRÖ</h2>
+    <p class="small">Commissaire aux Comptes - Accès Privé<br>Seulement pour nous, Chef.</p>
+    <label style="text-align:left;display:block">👤 Identifiant</label>
+    <input id="loginIdentifiant" placeholder="Ton identifiant" autocomplete="username">
+    <label style="text-align:left;display:block">🔒 Mot de passe</label>
+    <input id="loginMdp" type="password" placeholder="Ton mot de passe" autocomplete="current-password">
+    <button onclick="seConnecter()">🔓 Entrer dans l'application</button>
+    <p id="msgErreur"></p>
+    <p class="small">Si tu te trompes 3 fois, ça bloque 1 minute.</p>
+  </div>
+</div>
+
+<div id="appCachee">
 <div class="h">
 <img src="icon-192.jpg" alt="AJEERAK">
 <div>
@@ -45,9 +67,10 @@ label{font-size:13px;font-weight:bold}
 <p>Commissaire aux Comptes - VERSION PARTAGÉE</p>
 <p>Tout le monde voit la même chose - En direct</p>
 </div>
+<button class="red" style="width:auto;margin-left:auto;padding:8px 12px;font-size:12px" onclick="seDeconnecter()">🚪 Sortir</button>
 </div>
 <div class="box" style="margin-bottom:0">
-<div class="live" id="statutConnexion">🟢 Connecté - Tout le monde voit la même chose, Chef</div>
+<div class="live" id="statutConnexion">🟢 Connecté - Bienvenue Chef</div>
 <label>📍 Quelle Antenne tu veux superviser ? Écris le nom, Chef.</label>
 <input id="filtreAntenne" list="listeAntennes" value="Toutes" placeholder="Ex: Siguiri, Kankan, Börö Börö..." oninput="render();renderMembres()">
 <button class="gray" onclick="document.getElementById('filtreAntenne').value='Toutes';render();renderMembres()">👁️ Voir Toutes les Antennes</button>
@@ -149,9 +172,16 @@ label{font-size:13px;font-weight:bold}
 <span class="badge">AJEERAK BÖRÖ BÖRÖ - VERSION PARTAGÉE</span>
 <p class="small">Tout le monde travaille dans la même application, Chef.<br>Quand un enregistre, l'autre voit, Chef.</p>
 </div>
+</div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getDatabase, ref, push, onValue, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+// ===== IDENTIFIANT ET MOT DE PASSE CORRIGÉS =====
+const IDENTIFIANT_OK = "ballaKeita";
+const MOT_DE_PASSE_OK = "ajeerak";
+// =================================================
+
 const firebaseConfig = {
   apiKey: "AIzaSyBs8p6IdMcomNANlC7UDgUaQlnUylUkUwo",
   authDomain: "ajeerak-borobro.firebaseapp.com",
@@ -170,6 +200,46 @@ const ctlsRef = ref(db, 'ajeerak/ctls');
 let ops = [];
 let membres = [];
 let ctls = [];
+let tentatives = 0;
+let bloqueJusqua = 0;
+
+window.seConnecter = function(){
+  let now = Date.now();
+  if(now < bloqueJusqua){
+    document.getElementById('msgErreur').innerText = "⛔ Bloqué 1 minute, Chef. Attends un peu.";
+    return;
+  }
+  let id = document.getElementById('loginIdentifiant').value.trim();
+  let mdp = document.getElementById('loginMdp').value;
+  if(id === IDENTIFIANT_OK && mdp === MOT_DE_PASSE_OK){
+    sessionStorage.setItem('ajeerak_connecte','oui');
+    document.getElementById('ecranConnexion').style.display='none';
+    document.getElementById('appCachee').style.display='block';
+    document.getElementById('statutConnexion').innerText = "🟢 Connecté - Bienvenue Chef " + id;
+    tentatives = 0;
+  } else {
+    tentatives++;
+    if(tentatives >= 3){
+      bloqueJusqua = Date.now() + 60000;
+      tentatives = 0;
+      document.getElementById('msgErreur').innerText = "⛔ 3 erreurs ! Bloqué 1 minute.";
+    } else {
+      document.getElementById('msgErreur').innerText = "❌ Identifiant ou mot de passe faux. Essai " + tentatives + "/3";
+    }
+  }
+};
+window.seDeconnecter = function(){
+  sessionStorage.removeItem('ajeerak_connecte');
+  document.getElementById('appCachee').style.display='none';
+  document.getElementById('ecranConnexion').style.display='flex';
+  document.getElementById('loginMdp').value='';
+};
+if(sessionStorage.getItem('ajeerak_connecte')==='oui'){
+  document.getElementById('ecranConnexion').style.display='none';
+  document.getElementById('appCachee').style.display='block';
+}
+document.getElementById('loginMdp').addEventListener('keydown', e=>{ if(e.key==='Enter') seConnecter(); });
+
 onValue(opsRef, (snap)=>{ ops = snap.val() ? Object.entries(snap.val()).map(([k,v])=>({...v,_key:k})) : []; ops.reverse(); render(); });
 onValue(membresRef, (snap)=>{ membres = snap.val() ? Object.entries(snap.val()).map(([k,v])=>({...v,_key:k})) : []; membres.reverse(); renderMembres(); });
 onValue(ctlsRef, (snap)=>{ ctls = snap.val() ? Object.entries(snap.val()).map(([k,v])=>({...v,_key:k})) : []; ctls.reverse(); renderCtl(); });
