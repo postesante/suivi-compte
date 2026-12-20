@@ -82,8 +82,9 @@ const rapTresRef = ref(db,'ajeerak/rapTres'); const bordRef = ref(db,'ajeerak/bo
 let ops=[], membres=[], ctls=[], recus=[], devisList=[], demandes=[], corrections=[], logs=[], caisse=[], dettes=[], invent=[], budgets=[], cotis=[], rapTres=[], bord=[];
 let paramsURL = new URLSearchParams(window.location.search);
 let monRole = paramsURL.has('tresorier') ? 'tresorier' : 'commissaire';
+window.monRole = monRole;
 let monNom = monRole==='tresorier' ? 'Trésorier - Fremba' : 'Commissaire - Balla Keita';
-let monIdentifiant = monRole;
+window.monNom = monNom;
 let photoRecu='', photoDevis='', photoOp='', photoCB='';
 function estCommissaire(){ return monRole==='commissaire'; }
 function badgeStatut(s){ return (s==='Validé'||s==='Autorisé'||s==='Approuvé'||s==='Corrigé'||s==='Payé'||s==='Remboursé')?'<span class="ok">✅ '+s+'</span>':(s==='Refusé'||s==='Non payé')?'<span class="ref">❌ '+s+'</span>':'<span class="att">⏳ '+s+'</span>'; }
@@ -157,7 +158,8 @@ if(window.toutRender) toutRender();
 
 <script>
 function show(id, btn){
-  if((id==='rap' || id==='ctl') && monRole!=='commissaire'){
+  var role = window.monRole || 'commissaire';
+  if((id==='rap' || id==='ctl') && role!=='commissaire'){
     alert('⛔ Réservé au Commissaire aux Comptes seulement.');
     return;
   }
